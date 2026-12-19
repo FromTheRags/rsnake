@@ -102,10 +102,9 @@ with_level = true                                          # include the log lev
 The CLI flag `--log-level` (if explicitly set, i.e., not `off`) overrides the level coming from the TOML file via the
 hot-reload handle, as well as log option overrides if set in game-preset file/menu.
 
-- **[Chrono](https://github.com/chronotope/chrono)**: Manages timestamps for high scores, ensuring correct date/time
-  serialization via Serde.
-- **[Time](https://github.com/time-rs/time)**: Used specifically for high-precision log timestamps in the `tracing`
-  output.
+- **[Time](https://github.com/time-rs/time)**: Used for high-precision log timestamps in the `tracing` output, and for
+  high-score timestamps (stored as RFC 3339 strings via Serde, the same format the former `chrono` dependency wrote, so
+  older high-score databases still load).
 
 ## 3. The Grapheme Challenge
 

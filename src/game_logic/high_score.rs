@@ -1,8 +1,8 @@
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sled::Db;
 use std::path::{Path, PathBuf};
 use thiserror::Error;
+use time::OffsetDateTime;
 use tracing::{debug, error, info};
 
 /// Each conversion logs its source error; the final caller logs this error
@@ -47,7 +47,10 @@ pub struct HighScore {
     // add a default value for backward compatibility
     #[serde(default = "default_snake_growth_factor")]
     pub snake_growth_factor: u16,
-    pub date: DateTime<Utc>,
+    /// UTC time of the score, stored as an RFC 3339 string. Entries written by
+    /// earlier versions (with chrono) use the same format and still load.
+    #[serde(with = "time::serde::rfc3339")]
+    pub date: OffsetDateTime,
     pub version: String,
     // Keep the same sled ID across retries; it is not part of the stored score.
     #[serde(skip)]
@@ -61,10 +64,20 @@ impl HighScore {
             score,
             speed,
             snake_growth_factor,
-            date: Utc::now(),
+            date: OffsetDateTime::now_utc(),
             version: env!("CARGO_PKG_VERSION").to_string(),
             database_id: None,
         }
+    }
+    /// The score date as `dd/mm/yyyy`, for display.
+    #[must_use]
+    pub fn display_date(&self) -> String {
+        format!(
+            "{:02}/{:02}/{}",
+            self.date.day(),
+            u8::from(self.date.month()),
+            self.date.year()
+        )
     }
 }
 /// Add a default value (in function because of serde) to adapt for older entries in db without `snake_growth` without breaking
@@ -431,6 +444,33 @@ mod tests {
 
         let loaded: HighScore = toml::from_str(&legacy_toml).unwrap();
         assert_eq!(loaded.snake_growth_factor, 1);
+    }
+
+    #[test]
+    fn score_saved_by_chrono_version_still_loads() {
+        // Exact shape chrono 0.4 (serde feature) wrote for `DateTime<Utc>`,
+        // including Windows' 7-digit sub-second precision.
+        let legacy_toml = r#"
+symbols = "S"
+score = 42
+speed = "Normal"
+snake_growth_factor = 1
+date = "2025-03-07T18:04:05.1234567Z"
+version = "0.4.3"
+"#;
+        let loaded: HighScore = toml::from_str(legacy_toml).unwrap();
+        assert_eq!(loaded.display_date(), "07/03/2025");
+        assert_eq!(loaded.date.hour(), 18);
+        assert_eq!(loaded.date.nanosecond(), 123_456_700);
+    }
+
+    #[test]
+    fn date_round_trips_through_toml() {
+        let score = HighScore::new("S".into(), 1, "Normal".into(), 1);
+        let encoded = toml::to_string(&score).unwrap();
+        assert!(encoded.contains("date = \""), "{encoded}");
+        let loaded: HighScore = toml::from_str(&encoded).unwrap();
+        assert_eq!(loaded.date, score.date);
     }
 
     #[test]

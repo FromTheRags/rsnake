@@ -4,6 +4,10 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    # Same supply-chain delay as Cargo (see .cargo/config.toml): skip releases
+    # younger than 7 days, so a compromised tag has time to be caught.
+    cooldown:
+      default-days: 7
     groups:
       ci-actions:
         patterns:
@@ -15,11 +19,21 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    # Matches registry.global-min-publish-age in .cargo/config.toml, so
+    # Dependabot never proposes a version the local resolver would refuse.
+    cooldown:
+      default-days: 7
+    # A dependency joins the first group it matches, so dev-deps must come
+    # first, else runtime-deps' "*" catches everything. Dependabot does not
+    # support `dependency-type` in groups for Cargo: list the crates from
+    # [dev-dependencies] in Cargo.toml by name, and keep this list in sync.
     groups:
-      runtime-deps:
-        patterns:
-          - "*"
       dev-deps:
+        patterns:
+          - "tempfile"
+          - "assert_cmd"
+          - "predicates"
+      runtime-deps:
         patterns:
           - "*"
     commit-message:

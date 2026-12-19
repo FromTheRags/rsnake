@@ -1,0 +1,9 @@
+# Supply-chain cooldown (stable since Cargo 1.100, see rust-toolchain.toml).
+# The resolver ignores crate versions published less than this long ago, which
+# leaves time for a compromised or broken release to be spotted and yanked
+# before it lands in Cargo.lock. Versions already in Cargo.lock are kept.
+#
+# To take an urgent fix (e.g. a security patch) before the delay is over:
+#   CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo update -p <crate> --precise <version>
+[registry]
+global-min-publish-age = "7 days"

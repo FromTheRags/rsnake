@@ -33,13 +33,14 @@ fn load_highs_info_in_table() -> Vec<RowData> {
         }
     };
     for (index, score) in high_scores.into_iter().enumerate() {
+        let date = score.display_date();
         rows.push(RowData::new(vec![
             CellValue::new(format!("#{}", index + 1)),
             CellValue::new(score.symbols),
             CellValue::new(format!("{}", score.score)),
             CellValue::new(score.speed),
             CellValue::new(format!("x{}", score.snake_growth_factor)),
-            CellValue::new(score.date.format("%d/%m/%Y").to_string()),
+            CellValue::new(date),
             CellValue::new(score.version),
         ]));
     }

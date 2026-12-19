@@ -38,14 +38,13 @@ unicode-segmentation = "1.13"
 sled = "0.34"
 #Use for simple typed errors
 thiserror = "2"
-#Use for dates in high scores
-chrono = { version = "0.4", features = ["serde"] }
 #Logging
 tracing = "0.1"
 # tracing-log to get logs from a library using log as well
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "time", "tracing-log", "local-time"] }
 # For beautiful custom time in log and have macros
-time = { version = "0.3", features = ["macros"] }
+# Also dates in high scores (serde + parsing + formatting for the RFC 3339 field)
+time = { version = "0.3", features = ["macros", "serde", "parsing", "formatting"] }
 tracing-appender = "0.2"
 #For some codes parking_lot can provide better RwLock primitives than std, not the case here
 #parking_lot = "0.12.5"
