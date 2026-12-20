@@ -67,6 +67,9 @@ It is a terminal-based snake game using the Ratatui crate for rendering.
       ./rsnake-x86_64-apple-darwin
       ```
 - For android:
+    - **App** (recommended): install `rsnake-android.apk`, which runs the game in its own terminal, with touch controls. See
+      [android/README.md](android/README.md) to build it.
+    - Otherwise, in a terminal of your choice:
     - Dedicated Android binary (`rsnake-aarch64-linux-android`) or static musl build
       (`rsnake-aarch64-unknown-linux-musl`) for emulated linux with proot.
     - For easier use, END key works as ENTER, "-" as a pause key, HOME for Menu, Tab to quit.

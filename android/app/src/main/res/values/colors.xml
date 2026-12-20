@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="terminal_background">#000000</color>
+    <color name="icon_background">#12181C</color>
+    <color name="about">#8A9499</color>
+    <color name="key">#1E262B</color>
+    <color name="key_pressed">#3E7D32</color>
+    <color name="key_text">#E6E6E6</color>
+</resources>

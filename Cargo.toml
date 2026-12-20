@@ -11,6 +11,7 @@ readme = "README.md"
 keywords = ["Ratatui", "TUI", "Snake", "Game", "retro"]
 categories = ["command-line-utilities"]
 rust-version = "1.95.0"
+exclude = ["/android"]
 
 #remember to update using: cargo update --verbose
 #Or cargo install cargo-outdated --locked && cargo-outdated -d 1

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">rsnake</string>
+
+    <string name="key_up">Up</string>
+    <string name="key_down">Down</string>
+    <string name="key_left">Left</string>
+    <string name="key_right">Right</string>
+    <string name="key_enter">Enter</string>
+    <string name="key_pause">Pause</string>
+    <string name="key_restart">Start</string>
+    <string name="key_menu">Menu</string>
+    <string name="key_escape">Esc</string>
+    <string name="key_save">Save</string>
+    <string name="key_quit">Quit</string>
+    <string name="key_keyboard">Keyboard</string>
+
+    <string name="about">About and privacy</string>
+    <string name="about_symbol" translatable="false">ⓘ</string>
+    <string name="about_text"><b>Privacy</b>\nrsnake does not collect, send or share any data. It has no access to the network, no ads and no account. High scores and presets stay on your device, and in your Android backup if you enabled it. Uninstalling the app deletes them.\n<a href="https://github.com/FromTheRags/rsnake/blob/main/android/PRIVACY.md">Privacy policy</a>\n\n<b>Free software</b>\nrsnake is published under the GPL-3.0 license: <a href="https://github.com/FromTheRags/rsnake">source code</a>.\nThe terminal comes from <a href="https://github.com/termux/termux-app">Termux</a> (Apache 2.0 license).</string>
+
+    <string name="arrow_up" translatable="false">▲</string>
+    <string name="arrow_down" translatable="false">▼</string>
+    <string name="arrow_left" translatable="false">◀</string>
+    <string name="arrow_right" translatable="false">▶</string>
+</resources>

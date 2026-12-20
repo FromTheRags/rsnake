@@ -1,0 +1,123 @@
+name: Android app
+
+# push / PR          -- lint and debug APK, kept as a workflow artifact
+# tag v*             -- signed APK attached to the GitHub release, and signed AAB sent to Google Play
+# tag android-test*  -- same build as v*, kept as a workflow artifact: publishes nothing
+#
+# Configuration, in the "google_play" environment of the repository (see android/README.md):
+#   secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD   upload key; without it, nothing is published
+#   secret  PLAY_SERVICE_ACCOUNT_JSON                            Google Play publishing account
+#   var     PLAY_TRACK    internal, alpha (closed test), beta (open test) or production; empty = no upload
+#   var     PLAY_STATUS   draft until Google has approved the app once, completed afterwards
+
+on:
+  push:
+    branches: [ "main" ]
+    tags:
+      - 'v*'
+      - 'android-test*'
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_type == 'tag' && 'google_play' || '' }}
+    permissions:
+      contents: write   # attach the APK to the GitHub release
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Rust (version pinned via rust-toolchain.toml)
+        uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          target: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked --version 4.1.2
+
+      - name: Install Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Install the Android NDK (version pinned in build.gradle.kts)
+        run: |
+          ndk=$(sed -n 's/^ *ndkVersion = "\(.*\)"$/\1/p' android/app/build.gradle.kts)
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk"
+
+      - name: Lint and build the debug APK
+        if: github.ref_type != 'tag'
+        working-directory: android
+        run: |
+          ./gradlew :app:lintDebug :app:assembleDebug
+          python3 check_page_size.py app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload the debug APK
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: rsnake-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Restore the upload key
+        id: key
+        if: github.ref_type == 'tag'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::No upload key configured: the Android app is built but not published (see android/README.md)"
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "RSNAKE_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Lint and build the release APK and AAB
+        if: github.ref_type == 'tag'
+        working-directory: android
+        env:
+          RSNAKE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          ./gradlew :app:lintRelease :app:assembleRelease :app:bundleRelease
+          mkdir -p ../dist
+          cp app/build/outputs/apk/release/app-release*.apk ../dist/rsnake-android.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../dist/rsnake-android.aab
+          python3 check_page_size.py ../dist/rsnake-android.apk ../dist/rsnake-android.aab
+
+      - name: Upload the release APK and AAB
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: rsnake-android-release
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Attach the APK to the GitHub release
+        if: steps.key.outputs.signed == 'true' && startsWith(github.ref_name, 'v')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: dist/rsnake-android.apk
+
+      # Beta tags would use up the versionCode of the final version
+      - name: Send the AAB to Google Play
+        if: steps.key.outputs.signed == 'true' && startsWith(github.ref_name, 'v') && vars.PLAY_TRACK != '' && !contains(github.ref_name, 'beta')
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: io.github.fromtherags.rsnake
+          releaseFiles: dist/rsnake-android.aab
+          tracks: ${{ vars.PLAY_TRACK }}
+          status: ${{ vars.PLAY_STATUS || 'draft' }}

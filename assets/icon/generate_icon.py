@@ -5,6 +5,9 @@ Outputs, next to this script:
   rsnake.ico  multi-size Windows icon, embedded in rsnake.exe by build.rs and used as the icon
               of the installer
   rsnake.png  256x256 preview
+And for Android, in android/:
+  app/src/main/res        launcher icon (foreground of the adaptive icon, and its themed version)
+  play                    icon and feature graphic of the Google Play listing
 
 Everything is drawn from the coordinates below (no font, no external artwork), on a 256x256 design
 grid rendered 4x larger and then downscaled for antialiasing. The gear with its "R" is a redrawn
@@ -17,7 +20,7 @@ import math
 import struct
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 GRID = 256  # design grid, in units
 SUPERSAMPLING = 4
@@ -38,6 +41,8 @@ APPLE = (230, 44, 52, 255)
 APPLE_LIGHT = (255, 150, 150, 255)
 APPLE_OUTLINE = (104, 14, 24, 255)
 STEM = (110, 66, 30, 255)
+
+ANDROID_BACKGROUND = (18, 24, 28, 255)  # icon_background in android/app/src/main/res/values/colors.xml
 
 CENTER = (128, 134)  # centre of the gear
 
@@ -279,6 +284,32 @@ def ico_png(image):
     return buffer.getvalue()
 
 
+def on_canvas(icon, size, icon_size, background=(0, 0, 0, 0)):
+    """The icon, resized to `icon_size`, centred on a `size` canvas."""
+    canvas = Image.new("RGBA", size, background)
+    canvas.alpha_composite(downscale(icon, icon_size), ((size[0] - icon_size) // 2, (size[1] - icon_size) // 2))
+    return canvas
+
+
+def write_android(icon, folder):
+    def save(image, path):
+        (folder / path).parent.mkdir(parents=True, exist_ok=True)
+        image.save(folder / path, optimize=True)
+
+    # Adaptive icon: 108dp layer (432 px in xxxhdpi), of which only the central 72dp circle is always visible
+    foreground = on_canvas(icon, (432, 432), 240)
+    save(foreground, "app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png")
+    # Themed icon: only the alpha channel counts, so cut the dark outlines out to keep the drawing readable
+    lightness = foreground.convert("RGB").convert("L").point(lambda v: 255 if v > 70 else 0)
+    alpha = ImageChops.multiply(foreground.getchannel("A"), lightness)
+    white = Image.new("L", alpha.size, 255)
+    save(Image.merge("RGBA", (white, white, white, alpha)), "app/src/main/res/drawable-xxxhdpi/ic_launcher_monochrome.png")
+
+    # Google Play rounds the corners of the icon, and refuses an alpha channel in the feature graphic
+    save(on_canvas(icon, (512, 512), 400, ANDROID_BACKGROUND), "play/icon.png")
+    save(on_canvas(icon, (1024, 500), 420, ANDROID_BACKGROUND).convert("RGB"), "play/feature-graphic.png")
+
+
 def main():
     folder = Path(__file__).resolve().parent
     detailed, simple = draw_icon(simplified=False), draw_icon(simplified=True)
@@ -293,6 +324,7 @@ def main():
         offset += len(payload)
     (folder / "rsnake.ico").write_bytes(directory + b"".join(payloads))
     images[256].save(folder / "rsnake.png", optimize=True)
+    write_android(detailed, folder.parent.parent / "android")
     print(f"Wrote rsnake.ico ({offset} bytes, sizes {ICO_SIZES}) and rsnake.png in {folder}")
 
 

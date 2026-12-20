@@ -15,6 +15,22 @@ updates:
     commit-message:
       prefix: "CI"
       include: "scope"
+  - package-ecosystem: "gradle"
+    directory: "/android"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    ignore:
+      # Updated by hand: termux.c and the pinned checksums must follow (see android/README.md)
+      - dependency-name: "com.termux.termux-app:*"
+    groups:
+      android-deps:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "Deps"
+      include: "scope"
   - package-ecosystem: "cargo"
     directory: "/"
     schedule:

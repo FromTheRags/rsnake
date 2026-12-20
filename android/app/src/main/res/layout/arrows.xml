@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout style="@style/KeyRow">
+        <Button android:id="@+id/about" style="@style/Key.Arrow" android:background="@null" android:contentDescription="@string/about" android:text="@string/about_symbol" android:textColor="@color/about" />
+        <Button android:id="@+id/key_up" style="@style/Key.Arrow" android:contentDescription="@string/key_up" android:text="@string/arrow_up" />
+        <Space style="@style/Key" android:background="@null" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/KeyRow">
+        <Button android:id="@+id/key_left" style="@style/Key.Arrow" android:contentDescription="@string/key_left" android:text="@string/arrow_left" />
+        <Space style="@style/Key" android:background="@null" />
+        <Button android:id="@+id/key_right" style="@style/Key.Arrow" android:contentDescription="@string/key_right" android:text="@string/arrow_right" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/KeyRow">
+        <Space style="@style/Key" android:background="@null" />
+        <Button android:id="@+id/key_down" style="@style/Key.Arrow" android:contentDescription="@string/key_down" android:text="@string/arrow_down" />
+        <Space style="@style/Key" android:background="@null" />
+    </LinearLayout>
+</LinearLayout>

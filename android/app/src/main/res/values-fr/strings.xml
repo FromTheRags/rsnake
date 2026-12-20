@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_up">Haut</string>
+    <string name="key_down">Bas</string>
+    <string name="key_left">Gauche</string>
+    <string name="key_right">Droite</string>
+    <string name="key_enter">Entrée</string>
+    <string name="key_pause">Pause</string>
+    <string name="key_restart">Jouer</string>
+    <string name="key_menu">Menu</string>
+    <string name="key_escape">Échap</string>
+    <string name="key_save">Sauver</string>
+    <string name="key_quit">Quitter</string>
+    <string name="key_keyboard">Clavier</string>
+
+    <string name="about">À propos et confidentialité</string>
+    <string name="about_text"><b>Confidentialité</b>\nrsnake ne collecte, n\'envoie et ne partage aucune donnée. Il n\'a ni accès au réseau, ni publicité, ni compte. Les scores et les presets restent sur votre appareil, et dans votre sauvegarde Android si vous l\'avez activée. Désinstaller l\'application les supprime.\n<a href="https://github.com/FromTheRags/rsnake/blob/main/android/PRIVACY.md">Politique de confidentialité</a>\n\n<b>Logiciel libre</b>\nrsnake est publié sous licence GPL-3.0 : <a href="https://github.com/FromTheRags/rsnake">code source</a>.\nLe terminal provient de <a href="https://github.com/termux/termux-app">Termux</a> (licence Apache 2.0).</string>
+</resources>
