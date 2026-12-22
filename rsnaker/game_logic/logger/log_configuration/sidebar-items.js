@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_LOG_CONFIG_PATH"],"enum":["LogLevel"],"fn":["flush_and_stop","init_logger","install_panic_hook","log_level_to_str","log_panic","update_log_level"],"static":["RELOAD_HANDLE"],"struct":["LogConfig","LogGuard"],"type":["SharedWorkerGuard"]};
