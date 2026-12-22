@@ -29,7 +29,7 @@ pub struct Game<'a, 'b, 'c: 'b, 't: 'a + 'b + 'c> {
     /// The direction chosen by the player for the snake
     direction: Arc<RwLock<Direction>>,
     /// The game logic map where items/snake are displayed
-    /// NB: As we want a resizable map, `RwLock`, otherwise use only Arc<Map> (immuable)
+    /// NB: As we want a resizable map, `RwLock`, otherwise use only `Arc<Map>` (immuable)
     carte: Arc<RwLock<Map<'b>>>,
     /// Game states and metrics (life etc.)
     state: Arc<RwLock<GameState>>,
