@@ -5,12 +5,15 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: read
+
 jobs:
   release:
     name: Build and Upload Binaries
     runs-on: ${{ matrix.os }}
     permissions:
-      contents: write
+      contents: write   # attach the binaries to the GitHub release
     strategy:
       matrix:
         include:

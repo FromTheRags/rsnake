@@ -6,6 +6,9 @@ on:
       - 'v*'       # example : v0.1.0
       - '!*beta*'  # ignore beta version (e.g., v0.4.0-beta)
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     name: cargo publish
